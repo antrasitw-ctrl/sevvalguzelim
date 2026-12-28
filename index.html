@@ -1,0 +1,387 @@
+<!doctype html>
+
+<html lang="tr">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<meta name="robots" content="noindex,nofollow">
+
+<meta name="theme-color" content="#030306">
+
+<title>Sana küçük bir bahar</title>
+
+<style>
+
+html,body{margin:0;width:100%;min-height:100%;background:#030306;color:#ffd5e7}
+
+body{display:grid;place-items:center;min-height:100vh;min-height:100dvh}
+
+main{position:relative;width:min(100vw,calc(100vh * 420 / 620),520px);width:min(100vw,calc(100dvh * 420 / 620),520px)}
+
+canvas{display:block;width:100%;height:auto}
+
+button{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);border:1px solid #c47b9a77;background:#251523;color:#ffd5e7;border-radius:24px;padding:10px 22px;font-size:13px;white-space:nowrap;cursor:pointer}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<canvas id="scene" width="420" height="620" aria-label="Pembe zambak buketi ve mektup"></canvas>
+
+<button id="replay">↻ Tekrar oynat</button>
+
+</main>
+
+<script>
+
+const c=document.getElementById('scene'),g=c.getContext('2d'),W=420,H=620;
+
+let start=0,seed=42;
+
+function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+
+const pts=[];
+
+function dot(x,y,col,r=1){pts.push({x,y,col,r,ox:210+(rnd()-.5)*75,oy:435+rnd()*35,d:rnd()*.65})}
+
+function paper(d,n,light,fold){
+
+const p=new Path2D(d);
+
+for(let i=0;i<n;i++){
+
+let x=45+rnd()*330,y=245+rnd()*300;
+
+if(g.isPointInPath(p,x,y)){
+
+let l=light+Math.sin(x*.075+y*.019+fold)*7+rnd()*11;
+
+dot(x,y,`hsl(${334+rnd()*7},${42+rnd()*20}%,${l}%)`,.7+rnd()*.85)
+
+}}}
+
+function leaf(x,y,a,len,w){
+
+for(let i=0;i<360;i++){
+
+let t=rnd(),v=(rnd()-.5)*2*Math.sin(t*Math.PI)*w;
+
+dot(x+Math.cos(a)*t*len-Math.sin(a)*v,y+Math.sin(a)*t*len+Math.cos(a)*v,['#214b32','#397b48','#64a958','#91be70'][Math.floor(rnd()*4)],.7+rnd()*.6)
+
+}}
+
+paper('M 55 265 Q 96 288 135 254 Q 168 270 209 251 Q 250 275 284 254 Q 323 286 365 265 C 333 340 257 407 223 470 Q 210 484 197 470 C 163 407 87 340 55 265 Z',30000,65,1);
+
+paper('M 55 265 Q 96 288 135 254 C 118 323 165 397 207 472 C 151 409 86 340 55 265 Z',12000,83,2);
+
+paper('M 365 265 Q 323 286 284 254 C 300 324 254 401 215 472 C 271 411 333 340 365 265 Z',12000,78,4);
+
+const flowers=[[116,205,58,-.3],[211,160,67,.12],[304,204,56,.4],[85,285,43,.2],[171,261,58,-.4],[266,270,61,.2],[333,299,40,.6],[203,335,49,0]];
+
+flowers.forEach(([x,y,s])=>{
+
+for(let i=0;i<240;i++){
+
+let t=rnd();
+
+dot(x*(1-t)+210*t+(rnd()-.5)*5,y*(1-t)+478*t,'#49794c',.8)
+
+}});
+
+[[175,340,-2.5,115,15],[240,337,-.5,120,16],[160,280,-2.7,90,13],[265,250,-.75,110,14],[205,380,-2.8,124,13],[240,390,-.35,100,12]].forEach(a=>leaf(...a));
+
+paper('M 74 306 Q 130 352 172 344 C 165 388 185 434 207 473 C 151 423 101 361 74 306 Z',15000,84,2);
+
+paper('M 346 304 Q 297 353 257 346 C 264 388 236 441 213 473 C 272 422 320 361 346 304 Z',15000,76,1);
+
+paper('M 195 467 Q 210 480 225 467 C 220 493 226 511 240 537 Q 211 542 180 534 C 196 507 201 489 195 467 Z',12000,77,3);
+
+function ribbon(d){
+
+const p=new Path2D(d);
+
+for(let i=0;i<6500;i++){
+
+let x=151+rnd()*118,y=449+rnd()*80;
+
+if(g.isPointInPath(p,x,y))dot(x,y,`hsl(337,70%,${76+rnd()*20}%)`,.8+rnd()*.5)
+
+}}
+
+ribbon('M 207 478 C 166 445 145 447 164 477 Q 178 491 207 478 C 244 444 270 451 251 477 Q 239 489 207 478 Z');
+
+ribbon('M 207 478 Q 193 503 177 510 L 190 515 Q 207 492 211 481 Q 225 511 239 522 L 247 512 Q 227 492 216 477 Z');
+
+ribbon('M 201 474 Q 210 469 219 475 L 218 486 Q 209 489 201 483 Z');
+
+function lily(x,y,s,rot){
+
+for(let p=0;p<6;p++){
+
+let a=rot+p*Math.PI/3;
+
+for(let i=0;i<490;i++){
+
+let t=rnd(),v=(rnd()-.5)*2,w=Math.pow(Math.sin(Math.PI*t),.86)*s*(p%2?.29:.23),u=v*w,d=t*s;
+
+let px=x+Math.cos(a)*d-Math.sin(a)*u,py=y+Math.sin(a)*d+Math.cos(a)*u;
+
+let l=48+39*t+13*Math.abs(v)+rnd()*9;
+
+dot(px,py,`hsl(${331+rnd()*13},${65+rnd()*25}%,${Math.min(96,l)}%)`,.55+rnd()*1.05)
+
+}}
+
+for(let i=0;i<120;i++){
+
+let a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*s*.13;
+
+dot(x+Math.cos(a)*r,y+Math.sin(a)*r,'#ffdfac',1)
+
+}
+
+for(let i=0;i<6;i++){
+
+let a=i*Math.PI/3+rot+.2;
+
+for(let j=0;j<38;j++){
+
+let t=rnd();
+
+dot(x+Math.cos(a)*s*.30*t,y+Math.sin(a)*s*.30*t,'#f6d9a0',.75)
+
+}
+
+dot(x+Math.cos(a)*s*.30,y+Math.sin(a)*s*.30,'#b76641',2)
+
+}}
+
+flowers.forEach(a=>lily(...a));
+
+const still=document.createElement('canvas');
+
+still.width=W;still.height=H;
+
+const sg=still.getContext('2d');
+
+for(let p of pts){
+
+sg.fillStyle=p.col;
+
+sg.globalAlpha=.8+.2*Math.sin(p.x*13+p.y);
+
+sg.fillRect(p.x,p.y,p.r,p.r)
+
+}
+
+const stars=Array.from({length:90},()=>[rnd()*W,rnd()*560,rnd()]);
+
+function ease(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
+
+function path(a,fill){
+
+g.beginPath();
+
+a.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+
+g.closePath();g.fillStyle=fill;g.fill()
+
+}
+
+function envelope(t,alpha){
+
+g.save();g.globalAlpha=alpha;
+
+let x=101,y=360,w=218,h=133,open=ease((t-1.4)/1.1);
+
+g.fillStyle='#b95d85';g.fillRect(x,y,w,h);
+
+path([[x,y],[x+w,y],[210,y+75-155*open]],'#e6a1bb');
+
+if(t>2.3){
+
+let rise=ease((t-2.3)/1.4),fade=1-ease((t-9)/1.4),ly=371-203*rise;
+
+g.save();g.globalAlpha=alpha*fade;
+
+let paperColor=g.createLinearGradient(100,ly,320,ly+180);
+
+paperColor.addColorStop(0,'#fffaf5');
+
+paperColor.addColorStop(1,'#f9e6e9');
+
+g.shadowColor='#ed9abd66';g.shadowBlur=15;
+
+g.fillStyle=paperColor;g.fillRect(109,ly,202,175);
+
+g.shadowBlur=0;
+
+g.strokeStyle='#dca8bb';g.lineWidth=.8;
+
+g.strokeRect(117,ly+8,186,159);
+
+g.globalAlpha=alpha*fade*ease((t-3.4)/.9);
+
+g.textAlign='center';
+
+g.textBaseline='middle';
+
+g.fillStyle='#754257';
+
+g.font='italic 15px Georgia, serif';
+
+const lines=[
+
+'Senin izini taşıyan,',
+
+'sana dair her şey;',
+
+'tıpkı burada gördüğün',
+
+'gibi, içimde çiçek açıyor.'
+
+];
+
+lines.forEach((line,i)=>g.fillText(line,210,ly+48+i*23));
+
+g.restore()
+
+}
+
+path([[x,y],[210,y+79],[x,y+h]],'#e19ab8');
+
+path([[x+w,y],[210,y+79],[x+w,y+h]],'#c46c94');
+
+path([[x,y+h],[210,y+51],[x+w,y+h]],'#eab0c8');
+
+if(open<.25){
+
+g.fillStyle='#a23d69';g.beginPath();
+
+g.arc(210,y+75,10,0,Math.PI*2);g.fill()
+
+}
+
+g.restore()
+
+}
+
+function butterfly(x,y,s,t){
+
+g.save();g.translate(x,y);
+
+g.rotate(Math.sin(t)*.4);g.scale(s,s);
+
+let flap=.24+.76*Math.abs(Math.cos(t*7));
+
+g.shadowColor='#50a9ff';g.shadowBlur=9;
+
+for(let side of [-1,1]){
+
+g.save();g.scale(side*flap,1);g.fillStyle='#65baff';
+
+g.beginPath();g.moveTo(0,0);
+
+g.bezierCurveTo(3,-24,27,-25,23,-8);
+
+g.quadraticCurveTo(17,4,0,0);g.fill();
+
+g.beginPath();g.moveTo(0,0);
+
+g.bezierCurveTo(25,0,18,22,7,15);
+
+g.closePath();g.fillStyle='#326dd6';g.fill();
+
+g.restore()
+
+}
+
+g.shadowBlur=0;g.fillStyle='#bddfff';
+
+g.fillRect(-1,-8,2,17);g.restore()
+
+}
+
+function frame(now){
+
+let t=(now-start)/1000;
+
+g.fillStyle='#030306';g.fillRect(0,0,W,H);
+
+let glow=g.createRadialGradient(210,300,10,210,300,260);
+
+glow.addColorStop(0,'#3a152b44');
+
+glow.addColorStop(1,'#03030600');
+
+g.fillStyle=glow;g.fillRect(0,0,W,H);
+
+for(let [x,y,r] of stars){
+
+g.globalAlpha=(.18+.16*Math.sin(t*1.4+r*18))*Math.min(1,t);
+
+g.fillStyle='#eb9acb';g.fillRect(x,y,1+r,1+r)
+
+}
+
+g.globalAlpha=1;
+
+if(t<11.5)envelope(t,ease(t/.8)*(1-ease((t-10.1)/1.4)));
+
+if(t>=13.1){g.drawImage(still,0,0)}
+
+else if(t>9.6){
+
+for(let p of pts){
+
+let k=ease((t-9.6-p.d)/2.8),swirl=Math.sin(k*Math.PI);
+
+g.globalAlpha=Math.min(1,k*4)*(.8+.2*Math.sin(p.x*13+p.y));
+
+g.fillStyle=p.col;
+
+g.fillRect(p.ox+(p.x-p.ox)*k+Math.sin(p.y*.06+k*6)*swirl*70,p.oy+(p.y-p.oy)*k-35*swirl,p.r,p.r)
+
+}
+
+g.globalAlpha=1
+
+}
+
+if(t>12){
+
+g.globalAlpha=ease(t-12);
+
+butterfly(94+57*Math.sin(t*.8),220+54*Math.cos(t*.7),.72,t);
+
+butterfly(310+46*Math.cos(t*.9),151+37*Math.sin(t),.81,t+1.7);
+
+butterfly(219+136*Math.sin(t*.45),345+35*Math.cos(t*.8),.55,t+3);
+
+g.globalAlpha=1
+
+}
+
+requestAnimationFrame(frame)
+
+}
+
+document.getElementById('replay').onclick=()=>{start=performance.now()};
+
+start=performance.now();
+
+requestAnimationFrame(frame);
+
+</script>
+
+</body>
+
+</html>
